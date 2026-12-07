@@ -6,7 +6,11 @@
 
 <p align="center">
   Bills, stock and sales statistics for small shops.<br>
-  Run it on the shop computer or free in the cloud, and use it from any phone, browser or desktop.
+  Runs free online on Vercel and Supabase, and works on any phone, browser or desktop.
+</p>
+
+<p align="center">
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FVtmSK%2Ftillbook&project-name=tillbook&repository-name=tillbook&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22supabase%22%2C%22productSlug%22%3A%22supabase%22%2C%22protocol%22%3A%22storage%22%7D%5D"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
 </p>
 
 <p align="center">
@@ -31,9 +35,28 @@ Tillbook is for the counter of a small shop: a hardware store, a building-suppli
 |---|---|---|
 | <img src="docs/screenshots/bills.png" alt="Two bills open side by side in the bill window"> | <img src="docs/screenshots/products-dark.png" alt="The product list in dark mode"> | <img src="docs/screenshots/phone.png" alt="The overview on a phone" width="200"> |
 
-## Try it
+## Get started
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+### Online, free: Vercel + Supabase (recommended)
+
+Tillbook is made to run on [Vercel](https://vercel.com) with a [Supabase](https://supabase.com) database. Both have free plans that are plenty for a small shop, nothing runs on your own computer, and every phone and computer in the shop opens the same address. You do not need to write or paste any code or connection settings.
+
+1. Press **Deploy with Vercel** above and sign in to Vercel with GitHub. Vercel makes your own copy of Tillbook.
+2. When Vercel asks to add **Supabase**, accept and create a new database (pick the region closest to your shop). Vercel connects it to the project by itself.
+3. Wait for the deploy to finish, then open your new address, such as `https://tillbook-yourshop.vercel.app`.
+4. Tillbook creates its tables on first start and asks for your store name, your name and a password. You are now the owner.
+
+**Already have a Vercel project?** Open it on vercel.com, go to **Storage → Create Database → Supabase**, connect it to the project, and **Redeploy**. Tillbook picks up the connection on the next start.
+
+**Prefer to set it by hand?** In Vercel, under **Settings → Environment Variables**, add `DATABASE_URL` with the *Transaction pooler* connection string from Supabase (**Connect** button in your Supabase project; it uses port 6543), then redeploy.
+
+Good to know: Supabase pauses free projects that go unused for about a week. A shop that writes bills every day will not notice; if the shop is closed for a while, open the project on supabase.com and press **Restore**. Your data is kept.
+
+Then open **Settings** in Tillbook to set your currency, VAT rate and time zone, and add staff accounts. The [user guide](docs/GUIDE.md) takes it from there.
+
+### Try it on your computer
+
+You need [Node.js](https://nodejs.org) 20 or newer. This keeps everything in one database file on your computer; no Supabase needed.
 
 ```bash
 git clone https://github.com/VtmSK/tillbook.git
@@ -60,38 +83,21 @@ The short version:
 3. When goods arrive, open the product's menu and choose **Receive delivery**.
 4. The **Overview** shows how today and this month are going, and what is running low.
 
-## Where to run it
+## How it fits together
 
 Every phone, browser and desktop app talks to one Tillbook server, so stock and bills stay in step.
 
 ```
 Phone browser  ─┐
-Laptop browser ─┼─►  Tillbook server (Node + Express)  ─►  SQLite file, or Postgres
+Laptop browser ─┼─►  Tillbook on Vercel  ─►  Supabase (Postgres)
 Desktop app    ─┘
 ```
 
-### On the shop computer
+The same app also runs anywhere Node does:
 
-`npm start` keeps everything in one SQLite file on that computer. Phones on the same Wi‑Fi can open the address shown in **Settings → Open on another device**, such as `http://192.168.1.20:3001`.
-
-### Free in the cloud (Vercel + Neon)
-
-Tillbook also runs as a serverless app with a Postgres database, so you can reach it from anywhere without keeping a computer on.
-
-1. Create a free Postgres database at [Neon](https://neon.tech) and copy its connection string.
-2. Import this repository into [Vercel](https://vercel.com). Add an environment variable `DATABASE_URL` with the Neon connection string.
-3. Deploy, open your Vercel address, and set up the owner account.
-
-Vercel's Neon integration sets `POSTGRES_URL` for you, which Tillbook also reads. The tables are created on first start.
-
-### Desktop app
-
-```bash
-npm run desktop          # starts the server and opens the desktop window
-npm run build:desktop    # builds an installer for your OS into dist/
-```
-
-The desktop app runs its own server and keeps its database in your user data folder. To use a cloud server instead, set it in **Settings → Open on another device → Server address**.
+- **Shop computer only.** `npm start` keeps everything in one SQLite file on that computer. Phones on the same Wi‑Fi can open the address shown in **Settings → Open on another device**, such as `http://192.168.1.20:3001`.
+- **Other Postgres hosts.** Any Postgres works through `DATABASE_URL`. [Neon](https://neon.tech), connected through Vercel's **Storage** tab, works the same way as Supabase.
+- **Desktop app.** `npm run desktop` opens Tillbook in its own window, and `npm run build:desktop` builds an installer for Windows, macOS or Linux into `dist/`. By default it runs its own local server; to use your Vercel address instead, enter it in **Settings → Open on another device → Server address**.
 
 ## Configuration
 
@@ -100,7 +106,10 @@ The desktop app runs its own server and keeps its database in your user data fol
 | `PORT` | `3001` | Port the server listens on |
 | `HOST` | `0.0.0.0` | Interface to bind; use `127.0.0.1` to keep it to this machine |
 | `TILLBOOK_DB_PATH` | `server/data/tillbook.sqlite` | Where the SQLite file lives |
-| `DATABASE_URL` or `POSTGRES_URL` | unset | Use Postgres (Neon) instead of SQLite |
+| `POSTGRES_URL` | set by Vercel | The Supabase (or Neon) database connected in Vercel's Storage tab |
+| `DATABASE_URL` | unset | A Postgres connection string set by hand; wins over `POSTGRES_URL`. Without either, Tillbook uses SQLite |
+| `TILLBOOK_PG_POOL_MAX` | `3` | Database connections each server instance may hold |
+| `TILLBOOK_PG_VERIFY_SSL` | unset | Set to `true` to also verify the database's certificate (the connection is always encrypted) |
 | `TILLBOOK_ALLOWED_ORIGINS` | unset | Extra web addresses allowed to call the API, comma-separated |
 | `TILLBOOK_TRUST_PROXY` | unset | Set when running behind a reverse proxy, so sign-in limits see real client addresses |
 | `TILLBOOK_LOGIN_MAX` | `8` | Failed sign-ins allowed per address in 10 minutes |
@@ -112,13 +121,15 @@ Currency, number format, VAT rate and time zone are set by the owner in **Settin
 - Passwords are hashed with scrypt; sessions are random tokens stored server-side.
 - Sign-in attempts are rate-limited, and there are no built-in accounts or passwords.
 - Put HTTPS in front of the server if it can be reached from the internet. Vercel does this for you.
+- Tillbook talks to Supabase only through its own server, with the database connection string. It does not use Supabase's public API keys, so nothing about the database is exposed to the browser.
 - Found a security problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Development
 
 ```bash
 npm run dev       # API on :3001 and React with hot reload on :3000
-npm test          # API tests (node:test)
+npm test          # API tests (node:test), on SQLite
+DATABASE_URL=postgres://user:pass@localhost:5432/tillbook npm test   # the same tests on Postgres
 ```
 
 | Command | What it does |
@@ -144,7 +155,7 @@ All UI text lives in `src/strings.js`, so translations are easy to add.
 
 ## Data and backups
 
-Owners can download everything (products, stock history, customers, bills and settings) as one JSON file from **Settings → Backup**. Passwords are not included. With SQLite you can also copy the database file while the server is stopped.
+Owners can download everything (products, stock history, customers, bills and settings) as one JSON file from **Settings → Backup**. Passwords are not included. Download one regularly: on Supabase's free plan, the backup file is your copy of the shop's data. With SQLite you can also copy the database file while the server is stopped.
 
 ## Contributing
 

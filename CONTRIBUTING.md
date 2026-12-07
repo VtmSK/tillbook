@@ -14,7 +14,7 @@ The API runs on http://127.0.0.1:3001 and the React dev server on http://127.0.0
 
 ## Before you open a pull request
 
-- `npm test` passes. Add a test in `server/api.test.js` when you change API behaviour.
+- `npm test` passes, on SQLite and, for database changes, on Postgres too (`DATABASE_URL=postgres://… npm test`). CI runs both. Add a test in `server/api.test.js` when you change API behaviour.
 - `CI=true npm run build` passes. CI treats lint warnings as errors.
 - User-facing text goes in `src/strings.js`, not inline in components.
 - Database changes go in both `server/schema.sql` (SQLite) and `server/schema.pg.sql` (Postgres). Both use `CREATE … IF NOT EXISTS`; a change to an existing table also needs an `ALTER TABLE` step in `init()` in `server/db.js`.

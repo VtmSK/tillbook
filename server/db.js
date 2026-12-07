@@ -1,12 +1,14 @@
 // One small data layer over two engines:
 // - SQLite (default): a single file, great for one shop computer or a desktop install.
-// - Postgres (set DATABASE_URL): for hosting online, for example on Neon's free tier.
+// - Postgres: for hosting online. The usual setup is Vercel + Supabase, where connecting
+//   Supabase to the Vercel project sets POSTGRES_URL by itself. Neon works the same way.
 // Queries are written once with `?` placeholders; they are rewritten for Postgres here.
 const path = require('path');
 const fs = require('fs');
 const { AsyncLocalStorage } = require('async_hooks');
 
-const DATABASE_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+// DATABASE_URL wins if set by hand; otherwise use what the Vercel Supabase (or Neon) integration provides.
+const DATABASE_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL;
 const usePostgres = Boolean(DATABASE_URL);
 const engine = usePostgres ? 'postgres' : 'sqlite';
 
@@ -41,13 +43,48 @@ function sqlite() {
   return sqliteDb;
 }
 
+// Neon databases get Neon's serverless driver; everything else (Supabase, any Postgres) gets node-postgres.
+function isNeon(url) {
+  try {
+    return new URL(url).hostname.endsWith('.neon.tech');
+  } catch (_error) {
+    return false;
+  }
+}
+
+// Supabase's pooler serves a certificate node-postgres cannot verify from the URL alone,
+// and node-postgres reads sslmode=require as "verify fully". Keep the connection encrypted,
+// drop the URL's SSL flags, and decide here. Local databases connect without SSL.
+function pgConfig(url) {
+  const parsed = new URL(url);
+  const local = ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname);
+  const sslmode = parsed.searchParams.get('sslmode');
+  ['sslmode', 'sslrootcert', 'supa', 'pgbouncer'].forEach((key) => parsed.searchParams.delete(key));
+  const noSsl = sslmode === 'disable' || (local && !sslmode);
+  return {
+    connectionString: parsed.toString(),
+    ssl: noSsl ? false : { rejectUnauthorized: process.env.TILLBOOK_PG_VERIFY_SSL === 'true' },
+    // Serverless functions each hold a few connections; the Supabase pooler shares them out.
+    max: Number(process.env.TILLBOOK_PG_POOL_MAX || 3),
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 10000,
+  };
+}
+
 function ensurePool() {
   if (pgPool) return pgPool;
-  const { Pool, neonConfig } = require('@neondatabase/serverless');
-  if (typeof WebSocket === 'undefined') {
-    neonConfig.webSocketConstructor = require('ws');
+  if (isNeon(DATABASE_URL)) {
+    const { Pool, neonConfig } = require('@neondatabase/serverless');
+    if (typeof WebSocket === 'undefined') {
+      neonConfig.webSocketConstructor = require('ws');
+    }
+    pgPool = new Pool({ connectionString: DATABASE_URL, max: 1 });
+  } else {
+    const { Pool } = require('pg');
+    pgPool = new Pool(pgConfig(DATABASE_URL));
   }
-  pgPool = new Pool({ connectionString: DATABASE_URL, max: 1 });
+  // A dropped idle connection must not crash the server; the pool replaces it.
+  pgPool.on('error', (error) => console.error('Database connection error:', error.message));
   return pgPool;
 }
 

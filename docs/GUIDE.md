@@ -125,14 +125,14 @@ To add someone: **Settings → Accounts → Add account**. To reset a forgotten 
 All devices use the same Tillbook server, so a bill written on a phone shows up on the shop computer straight away.
 
 - **On the shop's Wi‑Fi**: open one of the addresses under **Settings → Open on another device** on the phone, such as `http://192.168.1.20:3001`. In the browser menu, choose *Add to Home Screen* to open it like an app.
-- **From anywhere**: run Tillbook in the cloud (see the README) and open its address.
+- **From anywhere**: with the usual Vercel + Supabase setup (see the README), every device simply opens your Vercel address, such as `https://tillbook-yourshop.vercel.app`, from any network. Add it to the home screen on phones and tablets.
 - **Desktop app**: it runs its own server. To use a shared server instead, enter its address under **Settings → Open on another device → Server address**.
 
 ## Backups
 
 **Settings → Backup → Download backup** saves products, stock history, companies, bills and settings as one JSON file. Passwords are never included. Do this regularly and keep a copy somewhere other than the shop computer.
 
-With the local SQLite setup you can also copy the database file (`server/data/tillbook.sqlite` by default) while Tillbook is stopped.
+On Vercel + Supabase, the backup file is your own copy of the shop's data, so keep downloading it. With the local SQLite setup you can also copy the database file (`server/data/tillbook.sqlite` by default) while Tillbook is stopped.
 
 ## Questions
 
@@ -142,4 +142,4 @@ With the local SQLite setup you can also copy the database file (`server/data/ti
 
 **Why is profit missing on the overview?** Profit needs cost prices. Products without one are left out, and the overview tells you how many there are.
 
-**I forgot the owner password.** Another owner can set a new one. If you are the only owner, you will need access to the server to reset it. Adding a second owner account is a good idea.
+**I forgot the owner password.** Another owner can set a new one. If you are the only owner, there is no way back in from the app itself, so add a second owner account (or keep the password somewhere safe).
