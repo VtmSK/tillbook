@@ -1,0 +1,109 @@
+{
+  "name": "tillbook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bills, stock and sales statistics for small shops. Self-hosted or free in the cloud; runs on phones, in the browser and as a desktop app.",
+  "license": "MIT",
+  "author": "Tillbook contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VtmSK/tillbook.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VtmSK/tillbook/issues"
+  },
+  "keywords": [
+    "inventory",
+    "point-of-sale",
+    "invoicing",
+    "small-business",
+    "self-hosted",
+    "sqlite",
+    "postgres",
+    "electron",
+    "react"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "electron/main.js",
+  "proxy": "http://127.0.0.1:3001",
+  "scripts": {
+    "start": "node server/server.js",
+    "server": "node server/server.js",
+    "web": "cross-env HOST=0.0.0.0 BROWSER=none DANGEROUSLY_DISABLE_HOST_CHECK=true react-scripts start",
+    "dev": "concurrently -k -n server,web -c blue,green \"npm run server\" \"npm run web\"",
+    "desktop": "concurrently -k -n server,desktop -c blue,magenta \"npm run server\" \"wait-on http://127.0.0.1:3001/api/health && electron .\"",
+    "desktop:dev": "concurrently -k -n server,web,desktop -c blue,green,magenta \"npm run server\" \"npm run web\" \"wait-on http://127.0.0.1:3000 && electron . --dev\"",
+    "build": "react-scripts build",
+    "build:desktop": "npm run build && electron-builder",
+    "test": "node --test server/api.test.js",
+    "seed:demo": "node server/seed-demo.js"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.11.3",
+    "@emotion/styled": "^11.11.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@mui/icons-material": "^5.15.10",
+    "@mui/material": "^5.15.10",
+    "@neondatabase/serverless": "^1.2.2",
+    "axios": "^1.6.7",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.22.1",
+    "react-scripts": "5.0.1",
+    "sqlite3": "^5.1.6",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12",
+    "wait-on": "^8.0.3"
+  },
+  "build": {
+    "appId": "io.github.tillbook",
+    "productName": "Tillbook",
+    "files": [
+      "build/**/*",
+      "electron/**/*",
+      "server/**/*",
+      "!server/data/**",
+      "!server/*.test.js",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}

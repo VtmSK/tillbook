@@ -1,0 +1,7 @@
+electron
+dist
+server/data
+*.sqlite
+*.sqlite-journal
+node_modules
+docs

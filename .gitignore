@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+
+# Local data: never commit a real database or backup
+server/data/
+*.sqlite
+*.sqlite-journal
+*.db
+
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+uploads/

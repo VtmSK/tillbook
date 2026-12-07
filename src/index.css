@@ -1,0 +1,40 @@
+#root {
+  min-height: 100vh;
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .invoice-print,
+  .invoice-print * {
+    visibility: visible;
+  }
+
+  .invoice-print {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    color: #111827;
+    background: #ffffff;
+  }
+
+  /* Printing a bill straight after saving it: hide the bill page that may be open behind it. */
+  body.printing-saved-bill .invoice-print-page {
+    display: none !important;
+  }
+}
